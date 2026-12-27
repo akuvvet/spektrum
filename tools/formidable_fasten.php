@@ -1,6 +1,7 @@
 <?php
 /**
  * Legt das Anmeldeformular "Fastenbrechen 2027" in Formidable Forms an.
+ * ACHTUNG: loescht ein vorhandenes Formular samt Anmeldungen und vergibt eine neue ID.
  * Aufruf auf dem Server:  wp eval-file formidable_fasten.php --user=1 --allow-root --path=<wordpress>
  */
 global $wpdb;
@@ -35,13 +36,11 @@ $feld = static function (string $typ, string $name, bool $pflicht, int $reihe, a
     }
     return (int)FrmField::create($w);
 };
-$vor    = $feld('text', 'Vorname', true, 1, ['classes' => 'frm_first frm_half']);
-$nach   = $feld('text', 'Nachname', true, 2, ['classes' => 'frm_half']);
-$tel    = $feld('text', 'Telefon', true, 3, ['classes' => 'frm_first frm_half']);
-$mail   = $feld('email', 'E-Mail', true, 4, ['classes' => 'frm_half', 'invalid' => 'Bitte geben Sie eine gültige E-Mail-Adresse ein.']);
-$einl   = $feld('text', 'Einladende Person (Name)', false, 5);
-$beg1   = $feld('text', 'Name der Begleitperson 1 (falls vorhanden)', false, 6, ['classes' => 'frm_first frm_half']);
-$beg2   = $feld('text', 'Name der Begleitperson 2 (falls vorhanden)', false, 7, ['classes' => 'frm_half']);
+$name   = $feld('text', 'Vor- und Nachname', true, 1);
+$weit   = $feld('textarea', 'Namen der weiteren Personen, die mit Ihnen kommen', false, 2, ['max' => 3]);
+$einl   = $feld('text', 'Name der Person, die Sie eingeladen hat', false, 3);
+$tel    = $feld('text', 'Telefon', true, 4, ['classes' => 'frm_first frm_half']);
+$mail   = $feld('email', 'E-Mail', true, 5, ['classes' => 'frm_half', 'invalid' => 'Bitte geben Sie eine gültige E-Mail-Adresse ein.']);
 $rechnen = $feld('html', 'Sicherheitsfrage', false, 8, ['beschreibung' => '@RECHNEN@']);
 $dse    = $feld('checkbox', 'Datenschutzbelehrung', true, 9, ['blank' => 'Bitte stimmen Sie der Datenschutzbelehrung zu.'],
     ['Ich habe die <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutzbelehrung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Anmeldung einverstanden.']);
