@@ -8,10 +8,10 @@
 
 const SPEKTRUM_NEWS_PFAD = '/informationen/aktuell-bleiben/';
 const SPEKTRUM_NEWS_INTERESSEN = [
-    'dialog'    => 'Dialog',
-    'workshops' => 'Workshops, Projekte',
-    'jugend'    => 'Jugend, Ferienangebote',
-    'nachhilfe' => 'Nachhilfe, Beratung',
+    'dialog'    => 'Dialog / Dialogue',
+    'workshops' => 'Workshops, Projekte / Projects',
+    'jugend'    => 'Jugend, Ferienangebote / Youth, holiday programmes',
+    'nachhilfe' => 'Nachhilfe, Beratung / Tutoring, counselling',
 ];
 const SPEKTRUM_NEWS_EINWILLIGUNG = 'Ja, ich möchte per E-Mail Einladungen und Informationen zu Veranstaltungen und Angeboten des Spektrum Bildungszentrum Solingen e.V. erhalten.';
 
@@ -51,7 +51,7 @@ function spektrum_news_aufgabe(string $id): string
     $b = random_int(2, 9);
     $zeit = time();
     $token = $zeit . '.' . hash_hmac('sha256', ($a + $b) . '|' . $zeit, wp_salt('nonce'));
-    return '<p class="feld"><label for="' . $id . '">Sicherheitsfrage: Was ergibt ' . $a . ' + ' . $b . '? <span class="pflicht">*</span></label>'
+    return '<p class="feld"><label for="' . $id . '">Sicherheitsfrage / Security question: ' . $a . ' + ' . $b . ' = ? <span class="pflicht">*</span></label>'
         . '<input type="text" id="' . $id . '" name="rechnen" inputmode="numeric" pattern="[0-9]*" maxlength="3" required autocomplete="off">'
         . '<input type="hidden" name="rtoken" value="' . esc_attr($token) . '"></p>';
 }
@@ -64,46 +64,48 @@ function spektrum_news_kopf_felder(string $aktion): string
 function spektrum_news_formulare(): string
 {
     $ziel = esc_url(admin_url('admin-post.php'));
-    $falle = '<div class="honigtopf"><label>Dieses Feld bitte frei lassen<input type="text" name="webseite" tabindex="-1" autocomplete="off"></label></div>';
+    $falle = '<div class="honigtopf"><label>Dieses Feld bitte frei lassen / Please leave empty<input type="text" name="webseite" tabindex="-1" autocomplete="off"></label></div>';
 
     $wahl = '';
     foreach (SPEKTRUM_NEWS_INTERESSEN as $k => $titel) {
         $wahl .= '<div class="wahl"><input type="checkbox" id="int-' . $k . '" name="interessen[]" value="' . $k . '"><label for="int-' . $k . '">' . esc_html($titel) . '</label></div>';
     }
 
-    return '<section class="block an" id="anmelden"><h2>Anmelden</h2>'
+    return '<section class="block an" id="anmelden"><h2>Anmelden / Subscribe</h2>'
         . '<p>Wir schicken Ihnen Einladungen und Informationen per E-Mail. Nach dem Absenden erhalten Sie eine E-Mail mit einem Link zur Bestätigung.</p>'
+        . '<p lang="en">We will send you invitations and information by e-mail. After submitting you will receive an e-mail with a confirmation link.</p>'
         . '<form class="formular" action="' . $ziel . '" method="post">' . spektrum_news_kopf_felder('anmelden') . $falle
-        . '<p class="feld"><label for="news-name">Vor- und Nachname <span class="pflicht">*</span></label><input type="text" id="news-name" name="name" required maxlength="80" autocomplete="name"></p>'
-        . '<p class="feld"><label for="news-email">E-Mail-Adresse <span class="pflicht">*</span></label><input type="email" id="news-email" name="email" required maxlength="120" autocomplete="email"></p>'
-        . '<p class="feld"><label for="news-telefon">Telefonnummer (freiwillig)</label><input type="tel" id="news-telefon" name="telefon" maxlength="40" autocomplete="tel"></p>'
-        . '<fieldset class="feldgruppe"><legend>Das interessiert mich <span lang="tr">/ İlgi alanlarım</span> (freiwillig)</legend>' . $wahl . '</fieldset>'
+        . '<p class="feld"><label for="news-name">Vor- und Nachname / Full name <span class="pflicht">*</span></label><input type="text" id="news-name" name="name" required maxlength="80" autocomplete="name"></p>'
+        . '<p class="feld"><label for="news-email">E-Mail-Adresse / E-mail address <span class="pflicht">*</span></label><input type="email" id="news-email" name="email" required maxlength="120" autocomplete="email"></p>'
+        . '<p class="feld"><label for="news-telefon">Telefonnummer / Phone number (freiwillig / optional)</label><input type="tel" id="news-telefon" name="telefon" maxlength="40" autocomplete="tel"></p>'
+        . '<fieldset class="feldgruppe"><legend>Das interessiert mich / I am interested in (freiwillig / optional)</legend>' . $wahl . '</fieldset>'
         . '<div class="wahl wahl--pflicht"><input type="checkbox" id="news-ja" name="einwilligung" value="ja" required><label for="news-ja"><strong>' . esc_html(SPEKTRUM_NEWS_EINWILLIGUNG) . '</strong> '
         . 'Der Verein darf dafür meine Angaben aus diesem Formular speichern und nutzen. Die Einwilligung ist freiwillig. Ich kann sie jederzeit widerrufen, zum Beispiel unten auf dieser Seite oder per E-Mail an info@spektrum-ev.de. <span class="pflicht">*</span>'
-        . '<br><span lang="tr">Evet, derneğin etkinlik ve hizmetleri hakkında e-posta ile bilgi almak istiyorum. Bilgilerim bu amaçla kaydedilebilir. Onayım gönüllüdür, istediğim zaman geri alabilirim.</span></label></div>'
-        . '<p class="hinweis">Mehr dazu in unserer <a href="/datenschutz/">Datenschutzerklärung</a>.</p>'
+        . '<br><span lang="en">Yes, I would like to receive invitations and information about events and services of Spektrum Bildungszentrum Solingen e.V. by e-mail. The association may store and use the details from this form for this purpose. My consent is voluntary and I can withdraw it at any time, for example at the bottom of this page or by e-mail to info@spektrum-ev.de.</span></label></div>'
+        . '<p class="hinweis">Mehr dazu in unserer <a href="/datenschutz/">Datenschutzerklärung</a>. <span lang="en">See our privacy policy (in German).</span></p>'
         . spektrum_news_aufgabe('news-rechnen')
-        . '<p><button class="knopf" type="submit">Anmelden</button></p></form></section>'
-        . '<section class="block an" id="abmelden"><h2>Abmelden</h2>'
+        . '<p><button class="knopf" type="submit">Anmelden / Subscribe</button></p></form></section>'
+        . '<section class="block an" id="abmelden"><h2>Abmelden / Unsubscribe</h2>'
         . '<p>Sie möchten keine E-Mails mehr erhalten? Geben Sie Ihre Adresse ein. Wir schicken Ihnen einen Link, mit dem Sie sich abmelden.</p>'
+        . '<p lang="en">No more e-mails? Enter your address and we will send you a link to unsubscribe.</p>'
         . '<form class="formular" action="' . $ziel . '" method="post">' . spektrum_news_kopf_felder('abmelden') . $falle
-        . '<p class="feld"><label for="ab-email">E-Mail-Adresse <span class="pflicht">*</span></label><input type="email" id="ab-email" name="email" required maxlength="120" autocomplete="email"></p>'
+        . '<p class="feld"><label for="ab-email">E-Mail-Adresse / E-mail address <span class="pflicht">*</span></label><input type="email" id="ab-email" name="email" required maxlength="120" autocomplete="email"></p>'
         . spektrum_news_aufgabe('ab-rechnen')
-        . '<p><button class="knopf knopf--leise" type="submit">Abmeldelink anfordern</button></p></form></section>';
+        . '<p><button class="knopf knopf--leise" type="submit">Abmeldelink anfordern / Request link</button></p></form></section>';
 }
 
 function spektrum_news_inhalt(): string
 {
     $meldungen = [
-        'post'       => 'Fast geschafft: Wir haben Ihnen eine E-Mail geschickt. Bitte klicken Sie auf den Link darin, um die Anmeldung zu bestätigen.',
-        'aktiv'      => 'Ihre Anmeldung ist bestätigt. Vielen Dank!',
-        'ablink'     => 'Wenn diese Adresse bei uns angemeldet ist, haben wir Ihnen jetzt einen Abmeldelink geschickt.',
-        'weg'        => 'Sie sind abgemeldet. Ihre Angaben wurden gelöscht.',
-        'eingabe'    => 'Bitte füllen Sie alle Pflichtfelder aus und prüfen Sie die E-Mail-Adresse.',
-        'frage'      => 'Die Sicherheitsfrage wurde falsch beantwortet oder ist abgelaufen. Bitte versuchen Sie es noch einmal.',
-        'oft'        => 'Zu viele Versuche. Bitte probieren Sie es später noch einmal.',
-        'mail'       => 'Die E-Mail konnte nicht versendet werden. Bitte schreiben Sie uns an info@spektrum-ev.de.',
-        'ungueltig'  => 'Dieser Link ist ungültig oder abgelaufen.',
+        'post'       => 'Fast geschafft: Wir haben Ihnen eine E-Mail geschickt. Bitte klicken Sie auf den Link darin, um die Anmeldung zu bestätigen. / Almost done: we have sent you an e-mail. Please click the link to confirm.',
+        'aktiv'      => 'Ihre Anmeldung ist bestätigt. Vielen Dank! / Your subscription is confirmed. Thank you!',
+        'ablink'     => 'Wenn diese Adresse bei uns angemeldet ist, haben wir Ihnen jetzt einen Abmeldelink geschickt. / If this address is subscribed, we have sent you a link to unsubscribe.',
+        'weg'        => 'Sie sind abgemeldet. Ihre Angaben wurden gelöscht. / You have been unsubscribed. Your details have been deleted.',
+        'eingabe'    => 'Bitte füllen Sie alle Pflichtfelder aus und prüfen Sie die E-Mail-Adresse. / Please fill in all required fields and check the e-mail address.',
+        'frage'      => 'Die Sicherheitsfrage wurde falsch beantwortet oder ist abgelaufen. Bitte versuchen Sie es noch einmal. / The security question was answered incorrectly or has expired. Please try again.',
+        'oft'        => 'Zu viele Versuche. Bitte probieren Sie es später noch einmal. / Too many attempts. Please try again later.',
+        'mail'       => 'Die E-Mail konnte nicht versendet werden. Bitte schreiben Sie uns an info@spektrum-ev.de. / The e-mail could not be sent. Please write to info@spektrum-ev.de.',
+        'ungueltig'  => 'Dieser Link ist ungültig oder abgelaufen. / This link is invalid or has expired.',
     ];
     $code = sanitize_key($_GET['meldung'] ?? '');
     $html = isset($meldungen[$code])
@@ -111,7 +113,7 @@ function spektrum_news_inhalt(): string
             . '" role="status"><p>' . esc_html($meldungen[$code]) . '</p></div></section>' : '';
 
     // Aufruf über den Link aus der E-Mail: erst der Knopf ändert etwas, damit Mailprüfprogramme nichts auslösen.
-    foreach (['bestaetigen' => 'Anmeldung bestätigen', 'abmelden' => 'Jetzt abmelden'] as $aktion => $knopf) {
+    foreach (['bestaetigen' => 'Anmeldung bestätigen / Confirm', 'abmelden' => 'Jetzt abmelden / Unsubscribe'] as $aktion => $knopf) {
         if (!isset($_GET[$aktion])) {
             continue;
         }
@@ -123,7 +125,7 @@ function spektrum_news_inhalt(): string
         return '<section class="block an"><h2>' . $knopf . '</h2><form class="formular" action="' . esc_url(admin_url('admin-post.php')) . '" method="post">'
             . spektrum_news_kopf_felder('link-' . $aktion)
             . '<input type="hidden" name="id" value="' . $id . '"><input type="hidden" name="t" value="' . esc_attr($t) . '">'
-            . '<p>E-Mail-Adresse: ' . esc_html(get_post_meta($id, 'email', true)) . '</p>'
+            . '<p>E-Mail: ' . esc_html(get_post_meta($id, 'email', true)) . '</p>'
             . '<p><button class="knopf" type="submit">' . $knopf . '</button></p></form></section>';
     }
     return $html . spektrum_news_formulare();
@@ -203,8 +205,9 @@ function spektrum_news_senden(): void
     if ($schritt === 'abmelden') {
         $vorhanden = spektrum_news_finden($email);
         if ($vorhanden) {
-            $ok = wp_mail($email, 'Abmeldung von unseren Informationen',
+            $ok = wp_mail($email, 'Abmeldung / Unsubscribe - Spektrum',
                 "Guten Tag,\n\nüber diesen Link melden Sie sich ab:\n" . spektrum_news_link('abmelden', (int)$vorhanden[0])
+                . "\n\nPlease use the link above to unsubscribe. If you did not request this, you can ignore this e-mail."
                 . "\n\nWenn Sie das nicht angefordert haben, müssen Sie nichts tun.\n\nSpektrum Bildungszentrum Solingen e.V.");
             if (!$ok) {
                 $weiter('mail');
@@ -227,10 +230,11 @@ function spektrum_news_senden(): void
     update_post_meta($id, 'interessen', implode('; ', $gewaehlt));
     update_post_meta($id, 'status', 'offen');
     update_post_meta($id, 'einwilligung', SPEKTRUM_NEWS_EINWILLIGUNG);
-    $ok = wp_mail($email, 'Bitte bestätigen Sie Ihre Anmeldung',
+    $ok = wp_mail($email, 'Bitte bestätigen / Please confirm your subscription',
         "Guten Tag $name,\n\nbitte bestätigen Sie, dass Sie per E-Mail Einladungen und Informationen von uns erhalten möchten:\n"
         . spektrum_news_link('bestaetigen', $id)
         . "\n\nWenn Sie sich nicht angemeldet haben, müssen Sie nichts tun. Die Angaben werden nach 14 Tagen gelöscht."
+        . "\n\nPlease use the link above to confirm that you want to receive invitations and information by e-mail. If you did not sign up, you can ignore this e-mail; the details will be deleted after 14 days."
         . "\n\nSpektrum Bildungszentrum Solingen e.V.");
     if (!$ok) {
         wp_delete_post($id, true);
