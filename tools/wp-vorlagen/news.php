@@ -100,6 +100,7 @@ function spektrum_news_inhalt(): string
         'post'       => 'Fast geschafft: Wir haben Ihnen eine E-Mail geschickt. Bitte klicken Sie auf den Link darin, um die Anmeldung zu bestätigen. / Almost done: we have sent you an e-mail. Please click the link to confirm.',
         'aktiv'      => 'Ihre Anmeldung ist bestätigt. Vielen Dank! / Your subscription is confirmed. Thank you!',
         'ablink'     => 'Wenn diese Adresse bei uns angemeldet ist, haben wir Ihnen jetzt einen Abmeldelink geschickt. / If this address is subscribed, we have sent you a link to unsubscribe.',
+        'doppelt'    => 'Diese E-Mail-Adresse ist bereits angemeldet. / This e-mail address is already subscribed.',
         'weg'        => 'Sie sind abgemeldet. Ihre Angaben wurden gelöscht. / You have been unsubscribed. Your details have been deleted.',
         'eingabe'    => 'Bitte füllen Sie alle Pflichtfelder aus und prüfen Sie die E-Mail-Adresse. / Please fill in all required fields and check the e-mail address.',
         'frage'      => 'Die Sicherheitsfrage wurde falsch beantwortet oder ist abgelaufen. Bitte versuchen Sie es noch einmal. / The security question was answered incorrectly or has expired. Please try again.',
@@ -144,6 +145,18 @@ function spektrum_news_bremse(string $schluessel, int $max): bool
     $zeiten[] = time();
     set_transient($schluessel, $zeiten, HOUR_IN_SECONDS);
     return true;
+}
+
+function spektrum_news_bestaetigungsmail(int $id): bool
+{
+    $email = (string)get_post_meta($id, 'email', true);
+    $name = get_post_field('post_title', $id);
+    return wp_mail($email, 'Bitte bestätigen / Please confirm your subscription',
+        "Guten Tag $name,\n\nbitte bestätigen Sie, dass Sie per E-Mail Einladungen und Informationen von uns erhalten möchten:\n"
+        . spektrum_news_link('bestaetigen', $id)
+        . "\n\nWenn Sie sich nicht angemeldet haben, müssen Sie nichts tun. Die Angaben werden nach 14 Tagen gelöscht."
+        . "\n\nPlease use the link above to confirm that you want to receive invitations and information by e-mail. If you did not sign up, you can ignore this e-mail; the details will be deleted after 14 days."
+        . "\n\nSpektrum Bildungszentrum Solingen e.V.");
 }
 
 function spektrum_news_senden(): void
@@ -220,6 +233,19 @@ function spektrum_news_senden(): void
     if ($schritt !== 'anmelden' || $name === '' || ($_POST['einwilligung'] ?? '') !== 'ja') {
         $weiter('eingabe');
     }
+    // Jede Adresse nur einmal: bestätigt wird abgewiesen, unbestätigt bekommt nur den Link noch einmal.
+    $vorhanden = spektrum_news_finden($email);
+    foreach ($vorhanden as $alt) {
+        if (get_post_meta($alt, 'status', true) === 'aktiv') {
+            $weiter('doppelt');
+        }
+    }
+    if ($vorhanden) {
+        if (!spektrum_news_bestaetigungsmail((int)$vorhanden[0])) {
+            $weiter('mail');
+        }
+        $weiter('post');
+    }
     $gewaehlt = array_intersect_key(SPEKTRUM_NEWS_INTERESSEN, array_flip(array_map('sanitize_key', (array)($_POST['interessen'] ?? []))));
     $id = wp_insert_post(['post_type' => 'spk_abo', 'post_status' => 'private', 'post_title' => $name]);
     if (!$id || is_wp_error($id)) {
@@ -230,12 +256,7 @@ function spektrum_news_senden(): void
     update_post_meta($id, 'interessen', implode('; ', $gewaehlt));
     update_post_meta($id, 'status', 'offen');
     update_post_meta($id, 'einwilligung', SPEKTRUM_NEWS_EINWILLIGUNG);
-    $ok = wp_mail($email, 'Bitte bestätigen / Please confirm your subscription',
-        "Guten Tag $name,\n\nbitte bestätigen Sie, dass Sie per E-Mail Einladungen und Informationen von uns erhalten möchten:\n"
-        . spektrum_news_link('bestaetigen', $id)
-        . "\n\nWenn Sie sich nicht angemeldet haben, müssen Sie nichts tun. Die Angaben werden nach 14 Tagen gelöscht."
-        . "\n\nPlease use the link above to confirm that you want to receive invitations and information by e-mail. If you did not sign up, you can ignore this e-mail; the details will be deleted after 14 days."
-        . "\n\nSpektrum Bildungszentrum Solingen e.V.");
+    $ok = spektrum_news_bestaetigungsmail($id);
     if (!$ok) {
         wp_delete_post($id, true);
         $weiter('mail');
