@@ -7,6 +7,8 @@
 
 const SPEKTRUM_START = 'start';
 
+require_once __DIR__ . '/news.php';
+
 function spektrum_meta(): array
 {
     static $m = null;

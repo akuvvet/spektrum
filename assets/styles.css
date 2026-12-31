@@ -917,6 +917,8 @@ html:not(.js) .banner__pfeil, html:not(.js) .banner__punkte { display: none; }
 .pflicht { color: var(--farbe-rot-text); }
 .honigtopf { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+.meldung { border-left: 4px solid var(--farbe-akzent); background: var(--farbe-flaeche-2); padding: var(--abstand-m); border-radius: 6px; }
+.meldung p { margin: 0; font-weight: 600; }
 .fehlerbox {
   max-width: 40rem; margin: 0 0 var(--abstand-m);
   padding: var(--abstand-m);
