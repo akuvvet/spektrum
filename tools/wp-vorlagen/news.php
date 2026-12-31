@@ -161,7 +161,7 @@ function spektrum_news_senden(): void
             $weiter('ungueltig');
         }
         $email = (string)get_post_meta($id, 'email', true);
-        $name = get_the_title($id);
+        $name = get_post_field('post_title', $id);
         if ($aktion === 'abmelden') {
             foreach (spektrum_news_finden($email) as $alt) {
                 wp_delete_post($alt, true);
